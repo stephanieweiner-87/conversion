@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinit Customer Conversion Dashboard — Feb 6, 2026</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card-alt: #22263a;
+    --border: #2d3148;
+    --text: #e2e4ec;
+    --text-dim: #8b8fa3;
+    --accent: #6366f1;
+    --accent-light: #818cf8;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.12);
+    --yellow: #eab308;
+    --yellow-bg: rgba(234,179,8,0.12);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.12);
+    --orange: #f97316;
+    --orange-bg: rgba(249,115,22,0.12);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.12);
+    --purple: #a855f7;
+    --purple-bg: rgba(168,85,247,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 24px; }
+  
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .header h1 { font-size: 28px; font-weight: 700; }
+  .header h1 span { color: var(--accent-light); }
+  .header-meta { font-size: 13px; color: var(--text-dim); background: var(--card); padding: 8px 16px; border-radius: 8px; }
+  
+  /* Navigation Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--card); padding: 4px; border-radius: 12px; overflow-x: auto; }
+  .tab { padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-dim); transition: all 0.2s; white-space: nowrap; border: none; background: none; }
+  .tab:hover { color: var(--text); background: var(--card-alt); }
+  .tab.active { background: var(--accent); color: #fff; }
+  
+  .section { display: none; }
+  .section.active { display: block; }
+  
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .kpi-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .kpi-value { font-size: 32px; font-weight: 700; }
+  .kpi-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.yellow { color: var(--yellow); }
+  .kpi-value.blue { color: var(--blue); }
+  .kpi-value.accent { color: var(--accent-light); }
+  
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .card h3 { font-size: 15px; margin-bottom: 12px; color: var(--accent-light); }
+  
+  /* Deal Cards */
+  .deal-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .deal-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .deal-name { font-size: 18px; font-weight: 700; }
+  .deal-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-orange { background: var(--orange-bg); color: var(--orange); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  
+  .deal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .deal-grid { grid-template-columns: 1fr; } }
+  .deal-field { }
+  .deal-field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 4px; }
+  .deal-field-value { font-size: 14px; }
+  .deal-field-full { grid-column: 1 / -1; }
+  
+  /* Risk indicator */
+  .risk-high { border-left: 4px solid var(--red); }
+  .risk-medium { border-left: 4px solid var(--yellow); }
+  .risk-low { border-left: 4px solid var(--green); }
+  
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 12px 16px; color: var(--text-dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  tr:hover { background: rgba(99,102,241,0.05); }
+  
+  /* Bar Charts */
+  .bar-chart { margin: 12px 0; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 8px; gap: 12px; }
+  .bar-label { width: 200px; font-size: 13px; flex-shrink: 0; text-align: right; color: var(--text-dim); }
+  .bar-track { flex: 1; height: 28px; background: var(--card-alt); border-radius: 6px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 600; color: #fff; min-width: 40px; transition: width 0.8s ease; }
+  .bar-value { font-size: 13px; font-weight: 600; width: 50px; text-align: right; flex-shrink: 0; }
+  
+  /* Donut chart placeholder */
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .chart-row { grid-template-columns: 1fr; } }
+  
+  /* Recommendation cards */
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .rec-card { border-radius: 12px; padding: 20px; }
+  .rec-card h4 { margin-bottom: 8px; font-size: 15px; }
+  .rec-card p { font-size: 13px; color: var(--text-dim); }
+  .rec-high { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.3); }
+  .rec-high h4 { color: var(--red); }
+  .rec-med { background: var(--yellow-bg); border: 1px solid rgba(234,179,8,0.3); }
+  .rec-med h4 { color: var(--yellow); }
+  .rec-low { background: var(--blue-bg); border: 1px solid rgba(59,130,246,0.3); }
+  .rec-low h4 { color: var(--blue); }
+  
+  /* Section headers */
+  .section-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .section-title .icon { margin-right: 8px; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  
+  .highlight-text { background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  
+  .callout { background: var(--card-alt); border-left: 3px solid var(--accent); padding: 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+  
+  .progress-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 8px 0; }
+  .progress-seg { height: 100%; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>Infinit <span>Conversion Dashboard</span></h1>
+    <div style="font-size:13px;color:var(--text-dim);margin-top:4px;">Customer activation intelligence from 639 call interactions</div>
+  </div>
+  <div class="header-meta">Report Date: February 6, 2026 &nbsp;|&nbsp; Data: Nov 2025 — Feb 2026</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-section="overview">Overview</button>
+  <button class="tab" data-section="statusupdates">Deal Status Updates</button>
+  <button class="tab" data-section="risks">Conversion Risks</button>
+  <button class="tab" data-section="team">Team Performance</button>
+  <button class="tab" data-section="countries">Country Analysis</button>
+  <button class="tab" data-section="recs">Recommendations</button>
+</div>
+
+<!-- ==================== SECTION 1: OVERVIEW ==================== -->
+<div class="section active" id="overview">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Deals Tracked</div>
+      <div class="kpi-value accent">129</div>
+      <div class="kpi-sub">Across 639 calls</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Activated / Active</div>
+      <div class="kpi-value green">119</div>
+      <div class="kpi-sub">92.2% of all deals</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">At-Risk (Not Active Today)</div>
+      <div class="kpi-value red">10</div>
+      <div class="kpi-sub">Billing, Checkout, Meeting, Not Started, Disqualified</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg Sentiment Improvement</div>
+      <div class="kpi-value green">80.5%</div>
+      <div class="kpi-sub">Of tracked calls improved sentiment</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg Agent Rating</div>
+      <div class="kpi-value blue">4.4 / 5</div>
+      <div class="kpi-sub">Across 87 rated calls</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">#1 Hesitation Reason</div>
+      <div class="kpi-value yellow" style="font-size:18px;">Onboarding Complexity</div>
+      <div class="kpi-sub">Cited in 335 call records (52%)</div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="card">
+    <h2>Deal Pipeline by Current Stage</h2>
+    <div class="progress-bar" style="height:32px;gap:3px;margin-bottom:16px;">
+      <div class="progress-seg" style="flex:47;background:var(--green);" title="Active - Engagement: 47"></div>
+      <div class="progress-seg" style="flex:46;background:#16a34a;" title="Activated: 46"></div>
+      <div class="progress-seg" style="flex:19;background:#86efac;" title="Active - Adoption: 19"></div>
+      <div class="progress-seg" style="flex:4;background:var(--orange);" title="Active - Churn Intention: 4"></div>
+      <div class="progress-seg" style="flex:3;background:var(--blue);" title="Active - Renewal: 3"></div>
+      <div class="progress-seg" style="flex:2;background:var(--yellow);" title="Checkout: 2"></div>
+      <div class="progress-seg" style="flex:1;background:var(--purple);" title="Billing: 1"></div>
+      <div class="progress-seg" style="flex:1;background:var(--text-dim);" title="Meeting: 1"></div>
+      <div class="progress-seg" style="flex:1;background:#64748b;" title="Not Started: 1"></div>
+      <div class="progress-seg" style="flex:5;background:var(--red);" title="Disqualified: 5"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;">
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--green);vertical-align:middle;"></span> Active - Engagement (47)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#16a34a;vertical-align:middle;"></span> Activated (46)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#86efac;vertical-align:middle;"></span> Active - Adoption (19)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--orange);vertical-align:middle;"></span> Churn Intention (4)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--blue);vertical-align:middle;"></span> Renewal (3)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--yellow);vertical-align:middle;"></span> Checkout (2)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--purple);vertical-align:middle;"></span> Billing (1)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--text-dim);vertical-align:middle;"></span> Meeting (1)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#64748b;vertical-align:middle;"></span> Not Started (1)</span>
+      <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red);vertical-align:middle;"></span> Disqualified (5)</span>
+    </div>
+  </div>
+
+  <!-- Monthly volume & tone -->
+  <div class="chart-row">
+    <div class="card">
+      <h2>Monthly Call Volume</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">Nov 2025</div><div class="bar-track"><div class="bar-fill" style="width:29%;background:var(--accent);">76</div></div></div>
+        <div class="bar-row"><div class="bar-label">Dec 2025</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent);">263</div></div></div>
+        <div class="bar-row"><div class="bar-label">Jan 2026</div><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--accent);">241</div></div></div>
+        <div class="bar-row"><div class="bar-label">Feb 2026 (6 days)</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--accent-light);">59</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Customer Emotional Tone</h2>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:58.7%;background:#64748b;">350</div></div></div>
+        <div class="bar-row"><div class="bar-label">Negative</div><div class="bar-track"><div class="bar-fill" style="width:18.1%;background:var(--orange);">108</div></div></div>
+        <div class="bar-row"><div class="bar-label">Positive</div><div class="bar-track"><div class="bar-fill" style="width:12.1%;background:var(--green);">72</div></div></div>
+        <div class="bar-row"><div class="bar-label">Frustrated</div><div class="bar-track"><div class="bar-fill" style="width:9.7%;background:var(--red);">58</div></div></div>
+        <div class="bar-row"><div class="bar-label">Enthusiastic</div><div class="bar-track"><div class="bar-fill" style="width:1.3%;background:var(--purple);min-width:40px;">8</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECTION: DEAL STATUS UPDATES ==================== -->
+<div class="section" id="statusupdates">
+  <div class="section-title">Deal Status Updates — Billing &amp; Checkout</div>
+  <div class="callout" style="margin-bottom:24px;">
+    <strong>20 deals</strong> sourced from HubSpot CRM export (Feb 6, 2026): <strong>4 in Billing</strong>, <strong>16 in Checkout</strong>. Each deal has been cross-referenced against call interaction data. Deals with call insights have detailed status cards; deals without recorded calls are flagged as visibility gaps.
+  </div>
+
+  <!-- ===== SUMMARY TABLE ===== -->
+  <div class="card" style="margin-bottom:28px;">
+    <h2>Pipeline Summary — All 20 Deals</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Deal</th><th>Stage</th><th>Country</th><th>AE</th><th>Risk</th><th>Last CSM Call</th><th>Expected Activation</th></tr></thead>
+        <tbody style="font-size:13px;">
+          <tr style="background:var(--red-bg);"><td><strong>CALDERA AUTOS</strong></td><td><span class="badge badge-purple">Billing</span></td><td>France</td><td>Melvine Verne</td><td style="color:var(--red);font-weight:700;">High</td><td>Jan 8 (29d ago, 2 min)</td><td style="color:var(--red);">Unknown — uncommitted, cold</td></tr>
+          <tr><td><strong>High Street Motor Group</strong></td><td><span class="badge badge-purple">Billing</span></td><td>UK</td><td>Gavin Harris</td><td style="color:var(--yellow);font-weight:600;">Medium</td><td>Jan 26 (11d ago)</td><td>Pending witness sigs + Griffin ID</td></tr>
+          <tr><td><strong>MOTOREVO CONCESIONARIO</strong></td><td><span class="badge badge-purple">Billing</span></td><td>Spain</td><td>Raúl Hernández</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>THEURBANDEALERSHIP LTD</strong></td><td><span class="badge badge-purple">Billing</span></td><td>UK</td><td>Alex Hone</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr style="background:var(--red-bg);"><td><strong>LM AUTO</strong></td><td><span class="badge badge-red">Checkout</span></td><td>France</td><td>Marwan Benabdallah</td><td style="color:var(--red);font-weight:700;">High</td><td>Feb 3 (3d ago, 56 min)</td><td>Pending — follow-up Feb 9</td></tr>
+          <tr><td><strong>BAVARIAN PREMIUM CAR</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Jorge Llerena</td><td style="color:var(--yellow);font-weight:600;">Medium</td><td>Feb 4 (2d ago, 21 min)</td><td>1-2 weeks if pricing agreed</td></tr>
+          <tr><td><strong>CANO&amp;AZOR MOTORS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Carlos Rodero</td><td style="color:var(--yellow);font-weight:600;">Medium</td><td>Jan 15 (22d ago)</td><td>Blocked by VAT number (~2 wks)</td></tr>
+          <tr><td><strong>ALLIANCE CARS LIMITED</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Jonathan Mensah</td><td style="color:var(--yellow);font-weight:600;">Medium</td><td>Jan 29 (8d ago, incomplete)</td><td>Unknown — inconclusive calls</td></tr>
+          <tr><td><strong>GREENAWAY AUTOS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Amit Khurana</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>Hippo Motor Group</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Louis Neve</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>M.V. CARROSSERIE</strong></td><td><span class="badge badge-red">Checkout</span></td><td>France</td><td>Guillaume Waller</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>LNG AUTO</strong></td><td><span class="badge badge-red">Checkout</span></td><td>France</td><td>Guillaume Waller</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>DAVID BROTHERS CARS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Alex Hone</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>HITCHFIELDS LTD</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Gavin Harris</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>NATIONWIDE VEHICLE FINANCE</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Gavin Harris</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>NOBLE AUTOMOTIVE BERKSHIRE</strong></td><td><span class="badge badge-red">Checkout</span></td><td>UK</td><td>Mustafa Taqi</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>GLOBAL WORLD CARS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Jorge Llerena</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>CALITÉ CARS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Jorge Llerena</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>PREMIUM CARS SEVILLA</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Raúl Hernández</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+          <tr><td><strong>NORTH WEST SELECT AUTOS</strong></td><td><span class="badge badge-red">Checkout</span></td><td>Spain</td><td>Jorge Llerena</td><td style="color:var(--text-dim);">Unknown</td><td style="color:var(--text-dim);">No call data</td><td style="color:var(--text-dim);">No visibility</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== DEALS WITH CALL DATA ===== -->
+  <h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">Deals with Call Insights (7 of 20)</h2>
+
+  <!-- DEAL: CALDERA AUTOS -->
+  <div class="deal-card risk-high">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">CALDERA AUTOS</div>
+        <div style="color:var(--text-dim);font-size:13px;">Billing &nbsp;|&nbsp; AE: Melvine Verne &nbsp;|&nbsp; CSM: Moni Kouassi</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-purple">BILLING</span>
+        <span class="badge badge-red">HIGH RISK</span>
+        <span class="badge badge-blue">France</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;color:var(--red);font-weight:700;">2/5</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Jan 8 — <span style="color:var(--red);">29 days ago</span></div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Call Duration</div><div style="font-size:14px;">2 minutes</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Tone</div><div style="font-size:14px;">Neutral</div></div>
+    </div>
+    <div style="margin-bottom:14px;padding:14px;background:var(--red-bg);border-radius:8px;">
+      <div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">URGENT — Customer Not Committed</div>
+      <div style="font-size:14px;line-height:1.7;">Sylvain Ciszynski explicitly stated he has <strong>not yet made a "100% decision"</strong> to proceed. He has not opened the required bank account. Only one 2-minute call recorded with no follow-up scheduled. Engagement has gone cold.</div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> Fundamental commitment gap — hasn't decided to proceed. <strong>2)</strong> Bank account not opened. <strong>3)</strong> No follow-up scheduled. <strong>4)</strong> General uncertainty / lack of urgency.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--red);"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Action Required</div><div style="font-size:14px;">Immediate re-engagement this week. Melvine Verne (AE) should lead a value-focused call — not a process check-in. If no response within 1 week, reclassify toward disqualification.</div></div>
+  </div>
+
+  <!-- DEAL: HIGH STREET MOTOR -->
+  <div class="deal-card risk-medium">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">HIGH STREET MOTOR GROUP LTD</div>
+        <div style="color:var(--text-dim);font-size:13px;">Billing &nbsp;|&nbsp; AE: Gavin Harris &nbsp;|&nbsp; CSM: Celina Ramsay &nbsp;|&nbsp; Contact: Imran Ahmed</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-purple">BILLING</span>
+        <span class="badge badge-yellow">MEDIUM RISK</span>
+        <span class="badge badge-blue">UK</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;font-weight:700;">5/5 <span style="font-size:12px;color:var(--text-dim);">(Jan 15)</span> &rarr; 3/5 <span style="font-size:12px;color:var(--text-dim);">(Jan 26)</span></div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Jan 26 — 11 days ago</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Calls</div><div style="font-size:14px;">2 recorded</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Tone</div><div style="font-size:14px;">Positive (Jan 15)</div></div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Status Update</div><div style="font-size:14px;line-height:1.7;">Imran Ahmed was highly motivated on Jan 15 (5/5), making his payment decision on the call and wanting to go live the following week. He opted for the <strong>Professional tier</strong> but will start on the Basic tier (10-year car age limit) which excludes 30-40% of his typical inventory. On <strong>Jan 26</strong>, motivation had dropped to 3/5 — the final steps (witness signatures and Griffin ID checks for 3 individuals) remain incomplete.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> Witness needs to sign contracts. <strong>2)</strong> Three individuals (incl. Imran) must complete Griffin identity checks. <strong>3)</strong> Starting tier limitations — Basic tier's 10-year car age limit excludes 30-40% of his inventory. <strong>4)</strong> Outdated sales order created initial confusion about tier features.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Positive Signals</div><div style="font-size:14px;line-height:1.7;">Customer sees clear value in higher tiers and made payment decision during the Jan 15 call. Wanted to provide documents same day to go live the following week. Interest is genuine — the delays are procedural, not motivational.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--accent);"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Next Steps</div><div style="font-size:14px;">Follow up on witness signature and Griffin ID check status. Clarify pathway to Professional tier upgrade to maintain motivation. Address any remaining confusion from the outdated sales order.</div></div>
+  </div>
+
+  <!-- DEAL: LM AUTO -->
+  <div class="deal-card risk-high">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">LM AUTO</div>
+        <div style="color:var(--text-dim);font-size:13px;">Checkout &nbsp;|&nbsp; AE: Marwan Benabdallah &nbsp;|&nbsp; CSM: Yacine Bsikri</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-red">CHECKOUT</span>
+        <span class="badge badge-orange">HIGH RISK</span>
+        <span class="badge badge-blue">France</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;color:var(--yellow);font-weight:700;">3/5</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Feb 3 — 3 days ago</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Call Duration</div><div style="font-size:14px;">56 minutes</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Sentiment Shift</div><div style="font-size:14px;color:var(--green);">Improved Significantly</div></div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Status Update</div><div style="font-size:14px;line-height:1.7;">Client is interested in the <strong>€100,000 credit line</strong> but considers the <strong>€13,000 annual fee "exorbitant"</strong>. Will not proceed if fee increases to standard €15,000. Must discuss with his father before committing — father could provide €100-200K directly, eliminating need for Infinit. Follow-up scheduled <strong>Monday, February 9</strong>.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> Price resistance — €13K "exorbitant," alternative family funding available. <strong>2)</strong> Decision requires father's approval. <strong>3)</strong> No perceived value in platform tools beyond credit line. <strong>4)</strong> Supplier exclusivity question unresolved.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Positive Signals</div><div style="font-size:14px;line-height:1.7;">Sentiment improved significantly. Yacine's explanations of the revolving credit, Swan partnership (no hidden fees), and flexible payment via vehicle sale collateral were effective. Client agreed to the Feb 9 follow-up.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--accent);"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Next Steps</div><div style="font-size:14px;">Prepare ROI-focused materials for Feb 9. Resolve supplier exclusivity question definitively. Coordinate between Marwan (AE) and Yacine (CSM) on pricing flexibility before the call.</div></div>
+  </div>
+
+  <!-- DEAL: BAVARIAN PREMIUM CAR -->
+  <div class="deal-card risk-medium">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">BAVARIAN PREMIUM CAR (Bavarian Auto Group SL)</div>
+        <div style="color:var(--text-dim);font-size:13px;">Checkout &nbsp;|&nbsp; AE: Jorge Llerena &nbsp;|&nbsp; CSM: Gabriela de la Rosa</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-red">CHECKOUT</span>
+        <span class="badge badge-yellow">MEDIUM RISK</span>
+        <span class="badge badge-purple">Spain</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;color:var(--green);font-weight:700;">4/5</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Feb 4 — 2 days ago</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Call Duration</div><div style="font-size:14px;">21 minutes</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Sentiment Shift</div><div style="font-size:14px;color:var(--green);">Improved Significantly</div></div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Status Update</div><div style="font-size:14px;line-height:1.7;">Joaquín is engaged, asking detailed questions about contract, fees, and features. Wants a <strong>discount on the €21,500 annual fee</strong> for upfront payment. All next steps (lawyer review, document submission) are contingent on pricing discussion with <strong>Jorge Llerena (AE)</strong>. Agent performance rated 5/5.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> Pending pricing negotiation with Jorge — wants upfront discount. <strong>2)</strong> Lawyer reviewing contract — potential friction on personal guarantee and 120-day sales mandate clauses.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Positive Signals</div><div style="font-size:14px;line-height:1.7;">Confirmed interest in consumer financing tools (Sofimco, Cofidis, BBVA). No concerns about Swan bank fees. Sentiment moved from cautious to confident after transparent explanations.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--accent);"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Next Steps</div><div style="font-size:14px;">Jorge to respond to pricing request promptly. Proactively address personal guarantee and 120-day clause before lawyer flags them. Closeable in 1-2 weeks if pricing resolved.</div></div>
+  </div>
+
+  <!-- DEAL: CANO&AZOR MOTORS -->
+  <div class="deal-card risk-medium">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">CANO&amp;AZOR MOTORS SL</div>
+        <div style="color:var(--text-dim);font-size:13px;">Checkout &nbsp;|&nbsp; AE: Carlos Rodero &nbsp;|&nbsp; CSM: Gabriela de la Rosa &nbsp;|&nbsp; Contact: Antonio Cano</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-red">CHECKOUT</span>
+        <span class="badge badge-yellow">MEDIUM RISK</span>
+        <span class="badge badge-purple">Spain</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;color:var(--green);font-weight:700;">5/5</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Jan 15 — 22 days ago</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Calls</div><div style="font-size:14px;">3 recorded (Dec-Jan)</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Tone</div><div style="font-size:14px;">Mixed (Neutral/Negative)</div></div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Status Update</div><div style="font-size:14px;line-height:1.7;">Antonio Cano is highly motivated (5/5) — he actively made a payment during the Jan 15 call and urged Gabriela to resolve the final issue. However, activation is <strong>blocked by an external dependency</strong>: Antonio is waiting for an <strong>intra-community VAT number</strong> from the Spanish tax agency. He applied almost 2 months ago and expects it within 1-2 weeks (legal deadline is 3 months). He lamented: <em>"we've already lost two months."</em> A separate internal VAT billing clarification from Infinit is also pending.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> External: Waiting for intra-community VAT number from tax agency (~1-2 weeks expected). <strong>2)</strong> Internal: Infinit billing dept needs to clarify a VAT issue. <strong>3)</strong> Earlier: Antonio's import business model (dynamic German suppliers) required Infinit to verify non-standard supplier financing.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--accent);"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Next Steps</div><div style="font-size:14px;">Resolve the internal VAT billing clarification immediately — this is within Infinit's control. Monitor the external VAT number status. Keep Antonio warm with a check-in given it's been 22 days. High-motivation customer at risk of frustration from delays.</div></div>
+  </div>
+
+  <!-- DEAL: ALLIANCE CARS -->
+  <div class="deal-card risk-medium">
+    <div class="deal-header">
+      <div>
+        <div class="deal-name">ALLIANCE CARS LIMITED</div>
+        <div style="color:var(--text-dim);font-size:13px;">Checkout &nbsp;|&nbsp; AE: Jonathan Mensah &nbsp;|&nbsp; CSM: Celina Ramsay &nbsp;|&nbsp; Contact: Hamza</div>
+      </div>
+      <div class="deal-meta">
+        <span class="badge badge-red">CHECKOUT</span>
+        <span class="badge badge-yellow">MEDIUM RISK</span>
+        <span class="badge badge-blue">UK</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Motivation</div><div style="font-size:18px;color:var(--red);font-weight:700;">1/5</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Last Contact</div><div style="font-size:14px;">Jan 29 — 8 days ago</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Calls</div><div style="font-size:14px;">2 (both inconclusive)</div></div>
+      <div style="background:var(--card);padding:12px;border-radius:8px;"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">Tone</div><div style="font-size:14px;color:var(--text-dim);">N/A — incomplete transcripts</div></div>
+    </div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--accent-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Status Update</div><div style="font-size:14px;line-height:1.7;">Very limited visibility. The Jan 29 call (2.5 min) had an incomplete transcript with no usable data. The Nov 19 call (6.5 min) was a rescheduled meeting — Hamza was busy with a customer and couldn't take the call. Neither call provides insight into motivation, blockers, or timeline. The low priority given to Infinit calls is a concern.</div></div>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Blockers</div><div style="font-size:14px;line-height:1.7;"><strong>1)</strong> No substantive onboarding conversation has occurred. <strong>2)</strong> Customer has rescheduled at least once, suggesting low priority. <strong>3)</strong> Incomplete call data prevents proper assessment.</div></div>
+    <div style="padding:14px;background:var(--card);border-radius:8px;border-left:3px solid var(--yellow);"><div style="font-size:12px;color:var(--yellow);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Next Steps</div><div style="font-size:14px;">Jonathan Mensah (AE) needs to re-engage and schedule a proper onboarding call. Assess whether this deal is still viable or should be deprioritized. Current status is essentially a blind spot.</div></div>
+  </div>
+
+  <!-- ===== DEALS WITHOUT CALL DATA ===== -->
+  <h2 style="font-size:18px;margin:28px 0 16px;color:var(--orange);">Deals Without Call Data (13 of 20) — Visibility Gaps</h2>
+  <div class="callout" style="margin-bottom:20px;border-left-color:var(--orange);">
+    These 13 deals have <strong>no recorded CSM calls</strong> in the Claap data. This means either onboarding calls haven't been scheduled yet, calls weren't recorded, or these deals are very early in their pipeline. Each requires outreach to establish current status.
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <!-- Billing - no data -->
+    <div class="deal-card" style="border-left:4px solid var(--purple);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">MOTOREVO CONCESIONARIO SL</div>
+        <span class="badge badge-purple">BILLING</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">Spain &nbsp;|&nbsp; AE: Raúl Hernández</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Billing stage suggests payment setup is in progress. Needs status check from Raúl.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--purple);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">THEURBANDEALERSHIP LTD</div>
+        <span class="badge badge-purple">BILLING</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Alex Hone</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Billing stage suggests payment setup is in progress. Needs status check from Alex.</div>
+    </div>
+    <!-- Checkout - no data -->
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">GREENAWAY AUTOS LTD</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Amit Khurana</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">HIPPO MOTOR GROUP BLACKBURN</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Louis Neve (Top Management)</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Top Management ownership — may need escalated attention. Requires status check.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">M.V. CARROSSERIE</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">France &nbsp;|&nbsp; AE: Guillaume Waller</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">LNG AUTO</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">France &nbsp;|&nbsp; AE: Guillaume Waller</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Guillaume Waller has 100% conversion on other deals — may just need a nudge. Requires status check.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">DAVID BROTHERS CARS LTD</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Alex Hone</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">HITCHFIELDS LTD</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Gavin Harris</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">NATIONWIDE VEHICLE FINANCE</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Gavin Harris</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Gavin Harris owns 3 checkout deals without call data — may indicate a pipeline bottleneck.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">NOBLE AUTOMOTIVE BERKSHIRE</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">UK &nbsp;|&nbsp; AE: Mustafa Taqi</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">GLOBAL WORLD CARS SL</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">Spain &nbsp;|&nbsp; AE: Jorge Llerena</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Jorge has 3 checkout deals — effective on past conversions (90%) but needs to move these forward.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">CALITÉ CARS</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">Spain &nbsp;|&nbsp; AE: Jorge Llerena</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">PREMIUM CARS SEVILLA SL</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">Spain &nbsp;|&nbsp; AE: Raúl Hernández</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+    <div class="deal-card" style="border-left:4px solid var(--red);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="deal-name" style="font-size:15px;">NORTH WEST SELECT AUTOS SL</div>
+        <span class="badge badge-red">CHECKOUT</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">Spain &nbsp;|&nbsp; AE: Jorge Llerena</div>
+      <div style="font-size:13px;padding:10px;background:var(--orange-bg);border-radius:6px;">No call data. Requires outreach to assess readiness and blockers.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECTION 3: CONVERSION RISKS ==================== -->
+<div class="section" id="risks">
+  <div class="section-title">Conversion Risk Analysis</div>
+  
+  <div class="card">
+    <h2>Top Reasons for Customer Hesitation</h2>
+    <p style="color:var(--text-dim);font-size:13px;margin-bottom:16px;">Based on 639 call records. Multiple reasons can be cited per call.</p>
+    <div class="bar-chart">
+      <div class="bar-row"><div class="bar-label">Onboarding complexity</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--red);">335</div></div><div class="bar-value">52.4%</div></div>
+      <div class="bar-row"><div class="bar-label">Technical difficulties</div><div class="bar-track"><div class="bar-fill" style="width:63.6%;background:var(--orange);">213</div></div><div class="bar-value">33.3%</div></div>
+      <div class="bar-row"><div class="bar-label">Misunderstood value prop</div><div class="bar-track"><div class="bar-fill" style="width:44.2%;background:var(--yellow);">148</div></div><div class="bar-value">23.2%</div></div>
+      <div class="bar-row"><div class="bar-label">General uncertainty</div><div class="bar-track"><div class="bar-fill" style="width:37%;background:#64748b;">124</div></div><div class="bar-value">19.4%</div></div>
+      <div class="bar-row"><div class="bar-label">Lacks needed feature</div><div class="bar-track"><div class="bar-fill" style="width:19.1%;background:var(--blue);">64</div></div><div class="bar-value">10.0%</div></div>
+      <div class="bar-row"><div class="bar-label">Cost/pricing concern</div><div class="bar-track"><div class="bar-fill" style="width:15.8%;background:var(--purple);">53</div></div><div class="bar-value">8.3%</div></div>
+      <div class="bar-row"><div class="bar-label">Comparing with competitor</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--accent);">47</div></div><div class="bar-value">7.4%</div></div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="card">
+      <h2>Recurring Blocker Themes</h2>
+      <p style="color:var(--text-dim);font-size:13px;margin-bottom:16px;">From analysis of "Onboarding Blockers" across all calls</p>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">SEPA/Mandate payment failures</span><span style="color:var(--red);">High frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:85%;background:var(--red);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">Documentation confusion</span><span style="color:var(--orange);">High frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:75%;background:var(--orange);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">Platform access / technical bugs</span><span style="color:var(--orange);">High frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:70%;background:var(--orange);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">KYB/ID verification process</span><span style="color:var(--yellow);">Medium frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:55%;background:var(--yellow);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">Third-party dependency (banks, notaries)</span><span style="color:var(--yellow);">Medium frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:50%;background:var(--yellow);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:14px;">Pricing shock (upfront fees)</span><span style="color:var(--blue);">Moderate frequency</span></div>
+        <div style="height:6px;background:var(--card-alt);border-radius:3px;"><div style="height:100%;width:35%;background:var(--blue);border-radius:3px;"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Expectation Misalignment Themes</h2>
+      <p style="color:var(--text-dim);font-size:13px;margin-bottom:16px;">Top areas where customer expectations didn't match reality</p>
+      <div style="margin-bottom:16px;padding:14px;background:var(--red-bg);border-radius:8px;">
+        <div style="font-weight:600;color:var(--red);margin-bottom:4px;">Pricing & Payment Terms</div>
+        <div style="font-size:13px;color:var(--text-dim);">Customers consistently surprised by upfront payment requirements. Many expected to pay in arrears. Fee amounts (€13K-21.5K annually) often cause sticker shock, especially when not discussed clearly by AEs during sales.</div>
+      </div>
+      <div style="margin-bottom:16px;padding:14px;background:var(--orange-bg);border-radius:8px;">
+        <div style="font-weight:600;color:var(--orange);margin-bottom:4px;">Onboarding Process Complexity</div>
+        <div style="font-size:13px;color:var(--text-dim);">Customers expected a simple sign-up but encountered multi-step processes: contracts, witness signatures, KYB checks, banking partner verification, document uploads, and GPS device installation.</div>
+      </div>
+      <div style="margin-bottom:16px;padding:14px;background:var(--yellow-bg);border-radius:8px;">
+        <div style="font-weight:600;color:var(--yellow);margin-bottom:4px;">Feature & Platform Understanding</div>
+        <div style="font-size:13px;color:var(--text-dim);">Customers confused by platform features: margin calculations, vehicle pricing ("evaluation required"), supplier engagement model, and credit line displays. Some expected features not available.</div>
+      </div>
+      <div style="padding:14px;background:var(--blue-bg);border-radius:8px;">
+        <div style="font-weight:600;color:var(--blue);margin-bottom:4px;">Document Requirements</div>
+        <div style="font-size:13px;color:var(--text-dim);">Terminology confusion (insurance contract, registration certificate), unclear document lists, and excessive email communications (one customer received 15-17 emails) causing confusion and distrust.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sentiment Shift on Calls</h2>
+    <p style="color:var(--text-dim);font-size:13px;margin-bottom:16px;">Of 77 calls with tracked sentiment shifts</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--green-bg);border-radius:12px;">
+        <div style="font-size:32px;font-weight:700;color:var(--green);">49</div>
+        <div style="font-size:12px;color:var(--text-dim);">Improved Significantly</div>
+      </div>
+      <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--green-bg);border-radius:12px;opacity:0.8;">
+        <div style="font-size:32px;font-weight:700;color:var(--green);">13</div>
+        <div style="font-size:12px;color:var(--text-dim);">Improved Slightly</div>
+      </div>
+      <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--card-alt);border-radius:12px;">
+        <div style="font-size:32px;font-weight:700;color:var(--text-dim);">12</div>
+        <div style="font-size:12px;color:var(--text-dim);">Remained Stable</div>
+      </div>
+      <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--red-bg);border-radius:12px;">
+        <div style="font-size:32px;font-weight:700;color:var(--red);">3</div>
+        <div style="font-size:12px;color:var(--text-dim);">Declined</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECTION 4: TEAM PERFORMANCE ==================== -->
+<div class="section" id="team">
+  <div class="section-title">Team Performance</div>
+
+  <!-- CSM Performance -->
+  <div class="card">
+    <h2>CSM Performance (Call Handlers)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>CSM</th><th>Calls</th><th>Unique Deals</th><th>Avg Rating</th><th>Markets</th><th>Top Call Type</th><th>Sentiment Improvement</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Celina Ramsay</strong></td>
+            <td>334</td>
+            <td>50</td>
+            <td><span style="color:var(--green);">4.53/5</span> (40 rated)</td>
+            <td>UK</td>
+            <td>Daily Portfolio Mgmt, Complaints</td>
+            <td>Strong — high volume, consistent quality</td>
+          </tr>
+          <tr>
+            <td><strong>Moni Kouassi</strong></td>
+            <td>176</td>
+            <td>38</td>
+            <td><span style="color:var(--yellow);">3.91/5</span> (11 rated)</td>
+            <td>France, UK</td>
+            <td>Activation, Daily Portfolio Mgmt</td>
+            <td>Lower rating — potential coaching opportunity</td>
+          </tr>
+          <tr>
+            <td><strong>Gabriela de la Rosa</strong></td>
+            <td>77</td>
+            <td>30</td>
+            <td><span style="color:var(--green);">4.56/5</span> (9 rated)</td>
+            <td>Spain</td>
+            <td>Onboarding, Activation</td>
+            <td>Highest rated but lowest volume</td>
+          </tr>
+          <tr>
+            <td><strong>Yacine Bsikri</strong></td>
+            <td>52</td>
+            <td>27</td>
+            <td><span style="color:var(--green);">4.52/5</span> (27 rated)</td>
+            <td>France</td>
+            <td>Daily Portfolio Mgmt, Activation</td>
+            <td>Most consistently rated — highest % of rated calls</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:16px;">
+      <strong>Key Insight:</strong> Celina handles 52% of all call volume (334 of 639 calls), indicating a significant workload imbalance. Moni Kouassi's 3.91/5 rating is noticeably below the team average of 4.4/5 — this may warrant targeted coaching, particularly around empathy and process clarity in activation calls.
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== SECTION 5: COUNTRY ANALYSIS ==================== -->
+<div class="section" id="countries">
+  <div class="section-title">Country Analysis</div>
+  
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="kpi" style="border-top:4px solid var(--blue);">
+      <div class="kpi-label">United Kingdom</div>
+      <div class="kpi-value green">96.0%</div>
+      <div class="kpi-sub">48/50 deals converted &nbsp;|&nbsp; 346 calls &nbsp;|&nbsp; CSM: Celina Ramsay</div>
+    </div>
+    <div class="kpi" style="border-top:4px solid var(--accent);">
+      <div class="kpi-label">Spain</div>
+      <div class="kpi-value green">90.0%</div>
+      <div class="kpi-sub">27/30 deals converted &nbsp;|&nbsp; 76 calls &nbsp;|&nbsp; CSM: Gabriela de la Rosa</div>
+    </div>
+    <div class="kpi" style="border-top:4px solid var(--purple);">
+      <div class="kpi-label">France</div>
+      <div class="kpi-value green">89.8%</div>
+      <div class="kpi-sub">44/49 deals converted &nbsp;|&nbsp; 214 calls &nbsp;|&nbsp; CSMs: Moni, Yacine</div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="card">
+      <h2>Country Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>UK</th><th>Spain</th><th>France</th></tr></thead>
+          <tbody>
+            <tr><td>Total Calls</td><td>346</td><td>76</td><td>214</td></tr>
+            <tr><td>Unique Deals</td><td>50</td><td>30</td><td>49</td></tr>
+            <tr><td>Conversion Rate</td><td style="color:var(--green);font-weight:600;">96.0%</td><td style="color:var(--green);">90.0%</td><td>89.8%</td></tr>
+            <tr><td>Calls per Deal (avg)</td><td>6.9</td><td>2.5</td><td>4.4</td></tr>
+            <tr><td>At-Risk Deals</td><td>0 active risk</td><td>1 (Bavarian)</td><td>3 (LM Auto, Caldera, ZS)</td></tr>
+            <tr><td>Disqualified</td><td>1</td><td>2</td><td>2</td></tr>
+            <tr><td>Primary CSM</td><td>Celina Ramsay</td><td>Gabriela de la Rosa</td><td>Moni Kouassi / Yacine Bsikri</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Country-Specific Insights</h2>
+      <div style="margin-bottom:16px;padding:14px;background:var(--card-alt);border-radius:8px;border-left:3px solid var(--blue);">
+        <div style="font-weight:600;margin-bottom:4px;">United Kingdom</div>
+        <div style="font-size:13px;color:var(--text-dim);">Highest conversion rate at 96%. Celina Ramsay handles the entire UK market with remarkably consistent quality. UK deals require more calls per conversion (6.9 avg) but achieve the highest success rate. Key blockers: KYB/Griffin verification process, document terminology confusion.</div>
+      </div>
+      <div style="margin-bottom:16px;padding:14px;background:var(--card-alt);border-radius:8px;border-left:3px solid var(--accent);">
+        <div style="font-weight:600;margin-bottom:4px;">Spain</div>
+        <div style="font-size:13px;color:var(--text-dim);">Strong 90% conversion with the most efficient call-to-deal ratio (2.5 calls per deal). Gabriela delivers highest-rated interactions. Key blockers: bank mandate rejections, notary logistics. Current risk: Bavarian Premium Car pricing negotiation.</div>
+      </div>
+      <div style="padding:14px;background:var(--card-alt);border-radius:8px;border-left:3px solid var(--purple);">
+        <div style="font-weight:600;margin-bottom:4px;">France</div>
+        <div style="font-size:13px;color:var(--text-dim);">89.8% conversion with the most at-risk deals (3). Split between two CSMs, with Moni's lower performance rating potentially impacting outcomes. Key blockers: SEPA mandate failures, excessive email communications causing confusion. CALDERA AUTOS is the most urgent risk.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECTION 6: RECOMMENDATIONS ==================== -->
+<div class="section" id="recs">
+  <div class="section-title">Recommendations to Improve Conversion</div>
+
+  <div class="rec-grid" style="margin-bottom:24px;">
+    <div class="rec-card rec-high">
+      <h4>1. Simplify the Onboarding Process</h4>
+      <p>52% of all calls cite onboarding complexity as a hesitation reason — this is the #1 barrier. Reduce the number of steps, consolidate email communications (one customer received 15-17 emails), and create a single clear checklist for customers. Consider a guided digital onboarding flow instead of phone-based step-by-step walkthroughs.</p>
+    </div>
+    <div class="rec-card rec-high">
+      <h4>2. Fix SEPA/Mandate Payment Failures</h4>
+      <p>Recurring bank mandate rejections are the most common technical blocker across France and Spain. Work with banking partners to improve mandate processing reliability. Provide clear bank-specific instructions to customers. Consider alternative payment methods as backup.</p>
+    </div>
+    <div class="rec-card rec-high">
+      <h4>3. Set Pricing Expectations During Sales</h4>
+      <p>Customers are consistently surprised by upfront payment requirements and fee amounts. AEs must clearly communicate pricing, payment schedules (advance vs. arrears), and all additional costs (notary fees, insurance) during the sales process — before handoff to CSM.</p>
+    </div>
+    <div class="rec-card rec-med">
+      <h4>4. Resolve Technical Platform Issues</h4>
+      <p>33% of calls mention technical difficulties: blocked access, broken buttons, browser incompatibility, incorrect data displays (wrong credit line amounts, confusing margin calculations). A focused product sprint on these issues would reduce CSM workload and improve customer confidence.</p>
+    </div>
+    <div class="rec-card rec-med">
+      <h4>5. Rebalance CSM Workload</h4>
+      <p>Celina Ramsay handles 52% of all calls (334 of 639). This creates burnout risk and single-point-of-failure for the UK market. Consider hiring additional UK CSM support or redistributing some portfolio management tasks.</p>
+    </div>
+    <div class="rec-card rec-med">
+      <h4>6. Coach Moni Kouassi</h4>
+      <p>Moni's 3.91/5 rating is 0.5 points below the team average. Targeted coaching on empathy, process clarity, and handling confused or frustrated customers would improve France's conversion outcomes. Pair with Yacine for shadowing sessions.</p>
+    </div>
+    <div class="rec-card rec-low">
+      <h4>7. Improve Value Proposition Communication</h4>
+      <p>23% of calls involve misunderstood value propositions. Many customers only see value in the credit line and dismiss other platform features. Create use-case specific pitch materials that demonstrate the ROI of the full ecosystem vs. credit-line-only competitors.</p>
+    </div>
+    <div class="rec-card rec-low">
+      <h4>8. Standardize Document Requirements</h4>
+      <p>Customers across all markets are confused by document terminology and requirements. Create market-specific, plain-language document checklists with examples. Reduce the number of separate emails and consolidate into a single onboarding portal.</p>
+    </div>
+    <div class="rec-card rec-low">
+      <h4>9. Immediately Re-engage CALDERA AUTOS</h4>
+      <p>This is the most at-risk deal: 29 days since last (2-minute) contact, customer explicitly uncommitted, no follow-up scheduled. Melvine Verne and Moni Kouassi should jointly reach out within 48 hours with a value-focused conversation, not a process check-in.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Priority Action Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Priority</th><th>Action</th><th>Owner</th><th>Impact</th><th>Timeline</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-red">URGENT</span></td><td>Re-engage CALDERA AUTOS</td><td>Melvine Verne + Moni Kouassi</td><td>Save 1 deal</td><td>This week</td></tr>
+          <tr><td><span class="badge badge-red">URGENT</span></td><td>Prepare LM AUTO Feb 9 follow-up with ROI deck</td><td>Marwan Benabdallah + Yacine Bsikri</td><td>Save 1 deal</td><td>Before Feb 9</td></tr>
+          <tr><td><span class="badge badge-red">URGENT</span></td><td>Resolve Bavarian pricing with Jorge</td><td>Jorge Llerena</td><td>Save 1 deal</td><td>This week</td></tr>
+          <tr><td><span class="badge badge-yellow">HIGH</span></td><td>Fix SEPA mandate processing reliability</td><td>Product + Banking Ops</td><td>Reduce top blocker</td><td>2-4 weeks</td></tr>
+          <tr><td><span class="badge badge-yellow">HIGH</span></td><td>Create guided onboarding checklist</td><td>Product + CSM team</td><td>Address #1 hesitation</td><td>2-4 weeks</td></tr>
+          <tr><td><span class="badge badge-yellow">HIGH</span></td><td>AE pricing communication training</td><td>Sales Leadership</td><td>Reduce price shock</td><td>2 weeks</td></tr>
+          <tr><td><span class="badge badge-blue">MEDIUM</span></td><td>Platform bug sprint (access, display errors)</td><td>Product Engineering</td><td>Reduce tech blockers</td><td>1 month</td></tr>
+          <tr><td><span class="badge badge-blue">MEDIUM</span></td><td>Coach Moni Kouassi</td><td>CSM Manager</td><td>Improve France outcomes</td><td>Ongoing</td></tr>
+          <tr><td><span class="badge badge-blue">MEDIUM</span></td><td>Hire additional UK CSM</td><td>HR + CSM Manager</td><td>Reduce single-point risk</td><td>1-2 months</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// Tab navigation
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.section).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
